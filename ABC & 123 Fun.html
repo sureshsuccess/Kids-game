@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABC & 123 Fun</title>
+<meta name="claude:search" content="A colourful alphabet and number game for young children. Tap letters A to Z and numbers 1 to 20 to see pictures and hear them, then play find-the-letter, find-the-number, addition, subtraction and counting games, alone or as two players against the clock, to collect stars.">
+<style>
+:root{--bg:#fff6e0;--ink:#33245c;--card:#fff;--a:#ff5d73;--b:#2fb5e8;--c:#3ccf7a;--d:#ffb627;--e:#9b6bff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-rounded,"Comic Sans MS","Baloo 2",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:12px}
+button{font:inherit;font-weight:800;border:0;cursor:pointer;color:#fff;border-radius:18px;box-shadow:0 5px 0 rgba(0,0,0,.18);touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+main{max-width:640px;margin:0 auto}
+@media (max-height:700px){body{padding:8px}header{margin-bottom:6px!important}h1{font-size:1.2rem!important}nav{gap:6px!important;margin-bottom:8px!important}nav button{padding:7px 2px!important}#show{min-height:130px!important;padding:8px!important}.pics{font-size:2rem!important}.big{font-size:3rem!important}#clock{font-size:1.4rem!important}#grid.quiz button{aspect-ratio:auto!important;height:72px}}
+@media (max-height:450px){header{display:none!important}nav{grid-template-columns:repeat(5,1fr)!important}nav button[data-m=two]{grid-column:auto!important;font-size:.9rem!important}#setup,#board{margin-bottom:6px!important}#board .p{padding:2px!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h1{font-size:1.5rem}#stars{font-size:1.3rem;font-weight:800}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+nav button{padding:12px 2px;font-size:1rem;opacity:.55}nav button.on{opacity:1}
+nav button[data-m=two]{grid-column:1/-1;font-size:1.2rem}
+</style>
+<header><h1>🎈 ABC &amp; 123 Fun</h1><div id="stars">⭐ 0</div></header>
+<nav>
+<button style="background:var(--a)" data-m="abc">🔤 ABC</button>
+<button style="background:var(--b)" data-m="num">🔢 123</button>
+<button style="background:var(--e)" data-m="find">🔎 Find</button>
+<button style="background:var(--c)" data-m="count">➕ Maths</button>
+<button style="background:var(--d)" data-m="two">👫 2 Players</button>
+</nav>
+<style>
+#show{background:var(--card);border-radius:24px;padding:14px;text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.08);cursor:pointer;margin-bottom:12px}
+.big{font-size:4.5rem;font-weight:900;line-height:1.1}
+.pics{font-size:2.6rem;line-height:1.25;max-width:100%;word-break:break-word}
+.word{font-size:1.5rem;font-weight:800}
+.ask{font-size:1.4rem;font-weight:800}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px}
+#grid button{aspect-ratio:1;font-size:2rem}
+#grid.quiz{grid-template-columns:repeat(3,1fr)}#grid.quiz button{font-size:3rem}
+#grid button.no{opacity:.3}
+.pop{animation:pop .4s}@keyframes pop{50%{transform:scale(1.08)}}
+</style>
+<style>
+#setup,#board{display:none;margin-bottom:12px;gap:10px;grid-template-columns:1fr 1fr}
+.p{background:var(--card);border-radius:18px;padding:10px;text-align:center;border:5px solid var(--a)}
+.p+.p{border-color:var(--b)}
+.p input{width:100%;font:inherit;font-weight:800;font-size:1.1rem;text-align:center;color:var(--ink);border:2px dashed #bbb;border-radius:10px;padding:6px;margin-bottom:8px}
+.p button{width:100%;padding:10px;background:var(--c)}
+#start{grid-column:1/-1;padding:16px;font-size:1.4rem;background:var(--e)}
+#board .p{font-weight:800;font-size:1.1rem;opacity:.45;overflow-wrap:anywhere}#board .p.turn{opacity:1;transform:scale(1.04)}
+#clock{font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums}
+</style>
+<div id="setup">
+<div class="p"><input id="n0" maxlength="12" aria-label="First player name" placeholder="Prithvik"><button id="l0"></button></div>
+<div class="p"><input id="n1" maxlength="12" aria-label="Second player name" placeholder="Sathvik"><button id="l1"></button></div>
+<button id="start">▶ Start</button>
+<div style="grid-column:1/-1;text-align:center;font-weight:800">⏱ Least total time wins. Wrong tap: +5 seconds.</div>
+</div>
+<div id="board"><div class="p"></div><div class="p"></div></div>
+<div id="show" aria-live="polite"></div>
+<div id="grid"></div>
+</main>
+<script>
+const W="Apple🍎 Ball⚽ Cat🐱 Dog🐶 Elephant🐘 Fish🐟 Grapes🍇 Hat🎩 Icecream🍦 Juice🧃 Kite🪁 Lion🦁 Monkey🐵 Nest🪺 Orange🍊 Parrot🦜 Queen👸 Rabbit🐰 Sun☀️ Tiger🐯 Umbrella☂️ Van🚐 Watch⌚ Xylophone🎶 Yo-yo🪀 Zebra🦓".split(" ").map(s=>{const i=s.search(/[^A-Za-z-]/);return[s.slice(0,i),s.slice(i)]});
+const L="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),N=Array.from({length:20},(_,i)=>i+1);
+const NW="One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty".split(" ");
+const OBJ=["🍎","⭐","🐥","🎈","🐟","🌸","🍪","🚗"];
+const COL=["var(--a)","var(--b)","var(--c)","var(--d)","var(--e)"];
+const $=id=>document.getElementById(id),rnd=a=>a[Math.random()*a.length|0];
+let mode="abc",stars=0,answer=null,locked=false,timer=0;
+try{stars=+localStorage.getItem("abc123_stars")||0}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-IN";u.rate=.8;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+function show(html){const s=$("show");s.innerHTML=html;s.classList.remove("pop");void s.offsetWidth;s.classList.add("pop")}
+function buttons(items,onTap){const g=$("grid");g.innerHTML="";items.forEach((v,i)=>{const b=document.createElement("button");b.textContent=v;b.style.background=COL[i%5];b.onclick=()=>onTap(v,b);g.appendChild(b)})}
+let spoken="";
+const speak=t=>{spoken=t;say(t)};
+function letter(c){const[w,p]=W[L.indexOf(c)];show(`<div class="big">${c} ${c.toLowerCase()}</div><div class="pics">${p}</div><div class="word">${c} for ${w}</div>`);speak(`${c}. ${c} for ${w}`)}
+function number(n){const o=OBJ[n%OBJ.length];show(`<div class="big">${n}</div><div class="pics">${o.repeat(n)}</div><div class="word">${NW[n-1]}</div>`);speak(NW[n-1])}
+function choices(pool,a){const s=new Set([a]);while(s.size<3)s.add(rnd(pool));return[...s].sort(()=>Math.random()-.5)}
+function question(){
+  locked=false;
+  const last=answer;
+  if(mode==="find"){
+    const pool=Math.random()<.5?L:N;do answer=rnd(pool);while(answer===last);
+    const name=pool===N?"number "+NW[answer-1]:"letter "+answer;
+    show(`<div class="pics">👂</div><div class="ask">Find the ${name}</div><div>Tap here to hear it again</div>`);
+    speak("Find the "+name);buttons(choices(pool,answer),check);
+  }else{
+    let q;do q=make(false,rnd(["add","sub","add","sub","count"]));while(q.a===last);
+    answer=q.a;show(q.html);speak(q.say);buttons(choices(q.pool,q.a),check);
+  }
+}
+function check(v,b){
+  if(locked)return;
+  if(v===answer){
+    locked=true;stars++;$("stars").textContent="⭐ "+stars;
+    try{localStorage.setItem("abc123_stars",stars)}catch(e){}
+    show(`<div class="big">🎉</div><div class="ask">${rnd(["Super!","Well done!","Great job!","You got it!"])}</div>`);
+    speak(stars%10?"Well done!":`Wow! ${stars} stars!`);
+    timer=setTimeout(question,1600);
+  }else{b.classList.add("no");say("Try again")}
+}
+const ROUNDS=5;
+let players=[{name:"Prithvik",hard:false},{name:"Sathvik",hard:true}],game=null;
+try{const d=JSON.parse(localStorage.getItem("abc123_players"));if(d&&d.length===2)players=d}catch(e){}
+const save=()=>{try{localStorage.setItem("abc123_players",JSON.stringify(players))}catch(e){}};
+const who=i=>players[i].name.trim()||["Prithvik","Sathvik"][i];
+const cur=()=>game.turn<ROUNDS?0:1;
+const PENALTY=5;
+let tick=0;
+const secs=t=>t.toFixed(1)+"s";
+function setup(){
+  [0,1].forEach(i=>{$("n"+i).value=players[i].name;$("n"+i).oninput=e=>{players[i].name=e.target.value;save()};
+    const b=$("l"+i),paint=()=>b.textContent=players[i].hard?"🐯 Hard":"🐣 Easy";
+    b.onclick=()=>{players[i].hard=!players[i].hard;paint();save()};paint()});
+}
+function scoreboard(){[...$("board").children].forEach((d,i)=>{d.textContent=`${who(i)}: ⏱ ${secs(game.time[i])}`;d.classList.toggle("turn",game.turn<ROUNDS*2&&cur()===i)})}
+const near=a=>[-3,-2,-1,0,1,2,3].map(d=>a+d).filter(x=>x>=0);
+const int=(lo,hi)=>lo+(Math.random()*(hi-lo+1)|0);
+function sum(hard,type){
+  let x,y;
+  if(type==="mul"){x=hard?int(2,10):int(1,5);y=hard?int(2,10):int(1,5);
+    return{a:x*y,pool:near(x*y),html:`<div class="big">${x} × ${y}</div><div class="ask">= ?</div>`,say:`What is ${x} times ${y}?`}}
+  if(type==="add"){x=hard?int(10,50):int(1,5);y=hard?int(5,40):int(1,5)}
+  else{x=hard?int(20,60):int(3,10);y=hard?int(5,19):int(1,x-1)}
+  const plus=type==="add",a=plus?x+y:x-y,sign=plus?"+":"−",o=rnd(OBJ);
+  const help=hard?"":`<div class="word">${o.repeat(x)} ${sign} ${o.repeat(y)}</div>`;
+  return{a,pool:near(a),html:`<div class="big">${x} ${sign} ${y}</div>${help}<div class="ask">= ?</div>`,say:`What is ${x} ${plus?"plus":"minus"} ${y}?`};
+}
+function make(hard,type){
+  if(type==="add"||type==="sub"||type==="mul")return sum(hard,type);
+  if(type==="letter"){
+    const i=Math.random()*26|0,[w,p]=W[i];
+    if(hard){const n=(Math.random()*25|0);return{a:L[n+1],pool:L,html:`<div class="big">${L[n]} → ?</div><div class="ask">What comes next?</div>`,say:`What comes after ${L[n]}?`}}
+    return{a:L[i],pool:L,html:`<div class="pics">${p}</div><div class="ask">Find the letter ${L[i]}</div>`,say:`Find the letter ${L[i]}`};
+  }
+  if(type==="number"){
+    if(hard){const n=1+(Math.random()*19|0);return{a:n+1,pool:N,html:`<div class="big">${n} → ?</div><div class="ask">What comes next?</div>`,say:`What comes after ${n}?`}}
+    const n=1+(Math.random()*10|0);return{a:n,pool:N.slice(0,10),html:`<div class="pics">👂</div><div class="ask">Find the number ${NW[n-1]}</div>`,say:`Find the number ${NW[n-1]}`};
+  }
+  const pool=N.slice(0,hard?15:5),n=rnd(pool);
+  return{a:n,pool,html:`<div class="pics">${rnd(OBJ).repeat(n)}</div><div class="ask">How many?</div>`,say:"How many can you count?"};
+}
+function turn(){
+  if(game.turn>=ROUNDS*2)return finish();
+  const i=cur(),no=game.turn%ROUNDS;
+  if(no)return ask();
+  locked=true;spoken="";scoreboard();
+  show(`<div class="pics">${players[i].hard?"🐯":"🐣"}</div><div class="ask" id="name"></div><div>Press the button when you are ready</div>`);
+  $("name").textContent=who(i)+", your 5 questions!";say(who(i)+", are you ready?");
+  buttons(["▶"],ask);
+}
+function ask(){
+  const i=cur(),no=game.turn%ROUNDS,q=make(players[i].hard,game.types[i][no]);
+  answer=q.a;game.tries=0;locked=false;
+  show(`<div id="who"></div><div id="clock">⏱ 0.0s</div>${q.html}`);$("who").textContent=`${who(i)} · ${no+1} of ${ROUNDS}`;speak(q.say);
+  buttons(choices(q.pool,q.a),pick);
+  game.start=performance.now();
+  tick=setInterval(()=>{const c=$("clock");if(c)c.textContent="⏱ "+secs((performance.now()-game.start)/1000+game.tries*PENALTY)},100);
+}
+function pick(v,b){
+  if(locked)return;
+  const right=v===answer,i=cur();
+  if(!right&&++game.tries<2){b.classList.add("no");say("Try again");return}
+  locked=true;clearInterval(tick);
+  const t=Math.round(((performance.now()-game.start)/1000+game.tries*PENALTY)*10)/10;
+  game.time[i]=Math.round((game.time[i]+t)*10)/10;
+  scoreboard();
+  show(`<div class="big">${right?"🎉":"💡"}</div><div class="ask">${right?"Well done!":"It is "+answer}</div><div class="word">⏱ ${secs(t)}</div>`);
+  say(right?"Well done!":"It is "+answer);
+  $("grid").innerHTML="";
+  game.turn++;timer=setTimeout(turn,1800);
+}
+function finish(){
+  const[x,y]=game.time,msg=x===y?"It's a tie! You both win!":who(x<y?0:1)+" wins!";
+  scoreboard();$("grid").innerHTML="";
+  show(`<div class="pics">🏆👏🎈</div><div class="ask" id="win"></div><div id="times"></div><div>Great playing, both of you!</div>`);
+  $("win").textContent=msg;$("times").textContent=`${who(0)}: ${secs(x)}  |  ${who(1)}: ${secs(y)}`;
+  speak(msg+" Great playing, both of you!");
+  buttons(["🔁"],()=>setMode("two"));
+}
+$("start").onclick=()=>{
+  game={turn:0,time:[0,0],tries:0,types:[["letter","number","add","sub","count"],["add","sub","mul","mul",rnd(["add","sub","mul"])]].map(t=>t.sort(()=>Math.random()-.5))};
+  $("setup").style.display="none";$("board").style.display="grid";$("show").style.display="flex";
+  $("grid").className="quiz";turn();
+};
+function setMode(m){
+  clearTimeout(timer);clearInterval(tick);mode=m;answer=null;locked=false;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  const quiz=m==="find"||m==="count";$("grid").className=quiz?"quiz":"";
+  $("setup").style.display=m==="two"?"grid":"none";$("board").style.display="none";$("show").style.display=m==="two"?"none":"flex";
+  if(m==="two"){$("grid").innerHTML="";spoken="";return setup()}
+  if(quiz)return question();
+  buttons(m==="abc"?L:N,m==="abc"?letter:number);
+  spoken="";show(`<div class="pics">${m==="abc"?"🔤":"🔢"}</div><div class="ask">Tap a ${m==="abc"?"letter":"number"}!</div>`);
+}
+$("show").onclick=()=>spoken&&say(spoken);
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$("stars").textContent="⭐ "+stars;
+setMode("abc");
+</script>
+</body>
+</html>
